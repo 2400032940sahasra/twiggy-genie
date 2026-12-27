@@ -179,6 +179,8 @@ Do not enable `TWIGGY_ENABLE_EVAL_TOKEN` on a public production service. Use a d
 
 The blueprint uses Render's free plan for the API, MCP server, and static site. This avoids paid hosting, with important trade-offs: free web services can spin down after inactivity, and their local filesystems are ephemeral. SQLite accounts, sessions, carts, and orders can be lost when the API restarts or redeploys, so this configuration does not provide production-grade persistence or guaranteed always-on availability. Streamed AI narration also remains unavailable until an `OPENAI_API_KEY` is added privately to the API service.
 
+The MCP server keeps DNS-rebinding protection enabled. On Render it allows the service hostname from `RENDER_EXTERNAL_HOSTNAME`; for another host, set `TWIGGY_MCP_ALLOWED_HOSTS` to a comma-separated list of exact Host header values. Allowed browser origins remain controlled by `TWIGGY_CORS_ORIGINS`.
+
 To deploy:
 
 1. Push the project to a public GitHub repository.

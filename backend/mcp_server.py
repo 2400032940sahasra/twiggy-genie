@@ -13,6 +13,7 @@ import uvicorn
 from starlette.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 
 API_URL = os.getenv(
@@ -37,6 +38,24 @@ def configured_cors_origins():
         if origin.strip()
     ]
 
+
+def configured_mcp_allowed_hosts():
+    hosts = [
+        "localhost:*",
+        "127.0.0.1:*",
+        "[::1]:*",
+    ]
+    hosts.extend(
+        host.strip()
+        for host in os.getenv("TWIGGY_MCP_ALLOWED_HOSTS", "").split(",")
+        if host.strip()
+    )
+    render_hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+    if render_hostname:
+        hosts.append(render_hostname)
+    return list(dict.fromkeys(hosts))
+
+
 current_token = contextvars.ContextVar(
     "current_token",
     default=None
@@ -44,7 +63,12 @@ current_token = contextvars.ContextVar(
 
 mcp = FastMCP(
     "Twiggy Genie",
-    stateless_http=True
+    stateless_http=True,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=configured_mcp_allowed_hosts(),
+        allowed_origins=configured_cors_origins(),
+    ),
 )
 
 
