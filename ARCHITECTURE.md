@@ -48,6 +48,6 @@ Restaurant descriptions and other dataset text are treated as data, not instruct
 
 ## Deployment shape
 
-The Render Blueprint defines three HTTPS services: static frontend, paid API with a mounted persistent disk, and paid MCP service. The MCP server calls the API's HTTPS hostname. The web service hostnames populate CORS and frontend configuration at build time. Free Render web services sleep after 15 idle minutes and lose local files; free Postgres expires after 30 days, so neither satisfies the submission's availability and persistence requirements.
+The Render Blueprint defines three free HTTPS services: static frontend, API, and MCP server. The MCP server calls the API's HTTPS hostname. The web service hostnames populate CORS and frontend configuration at build time. Free web services can sleep after inactivity and their local files are ephemeral; SQLite-backed user data may be lost after a restart or redeploy. This free configuration does not satisfy always-on availability or persistent-data requirements. Streamed AI narration additionally requires a privately configured `OPENAI_API_KEY`.
 
 For current plan prices and restrictions, see the links in [README.md](./README.md#deployment).
