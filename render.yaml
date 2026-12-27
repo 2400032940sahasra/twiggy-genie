@@ -1,0 +1,78 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: python
+    plan: 0.5c-512mb
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    disk:
+      name: twiggy-genie-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TWIGGY_DB_PATH
+        value: /var/data/twiggy.sqlite3
+      - key: TWIGGY_SESSION_TTL_SECONDS
+        value: "3600"
+      - key: TWIGGY_ENABLE_EVAL_TOKEN
+        value: "false"
+      - key: TWIGGY_CORS_ORIGINS
+        fromService:
+          type: web
+          name: twiggy-genie-web
+          property: host
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+
+  - type: web
+    name: twiggy-genie-mcp
+    runtime: python
+    plan: 0.5c-512mb
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.mcp_server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: TWIGGY_API_URL
+        fromService:
+          type: web
+          name: twiggy-genie-api
+          property: host
+      - key: TWIGGY_CORS_ORIGINS
+        fromService:
+          type: web
+          name: twiggy-genie-web
+          property: host
+
+  - type: web
+    name: twiggy-genie-web
+    runtime: static
+    buildCommand: python backend/build_frontend.py
+    staticPublishPath: ./frontend
+    envVars:
+      - key: TWIGGY_PUBLIC_API_HOST
+        fromService:
+          type: web
+          name: twiggy-genie-api
+          property: host
+      - key: TWIGGY_PUBLIC_MCP_HOST
+        fromService:
+          type: web
+          name: twiggy-genie-mcp
+          property: host
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: DENY

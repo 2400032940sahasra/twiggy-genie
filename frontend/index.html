@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f3ed">
+    <title>Twiggy Genie | Food, thoughtfully found</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Twiggy Genie home">
+        <span class="brand-mark">g</span>
+        <span>twiggy<span class="brand-accent">genie</span></span>
+      </a>
+      <div class="topbar-right">
+        <span id="connection-status" class="connection"><i></i>Connecting</span>
+        <button id="signout-button" class="button button-quiet hidden" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-view" class="auth-layout">
+        <div class="auth-intro">
+          <span class="eyebrow">GOOD FOOD, GOOD FEELING</span>
+          <h1>Your next<br>great meal<br><em>starts here.</em></h1>
+          <p>Find food that fits your taste, your table, and the way you eat.</p>
+          <div class="auth-note"><span>✦</span> Recommendations respect your dietary preferences and allergens.</div>
+        </div>
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button id="login-tab" class="auth-tab active" role="tab" aria-selected="true" type="button">Sign in</button>
+            <button id="signup-tab" class="auth-tab" role="tab" aria-selected="false" type="button">Create account</button>
+          </div>
+          <form id="auth-form">
+            <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label>
+            <div id="signup-fields" class="hidden">
+              <div class="form-row">
+                <label>City
+                  <select name="city">
+                    <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+                    <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+                  </select>
+                </label>
+                <label>Diet
+                  <select name="diet">
+                    <option value="veg">Vegetarian</option><option value="jain">Jain</option>
+                    <option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option>
+                  </select>
+                </label>
+              </div>
+              <label>Allergens <input name="allergens" placeholder="e.g. peanut, dairy (comma separated)"></label>
+              <label>Dish budget <span class="input-with-prefix"><span>₹</span><input name="budget" type="number" min="1" value="500" required></span></label>
+            </div>
+            <p id="auth-error" class="error-message" role="alert"></p>
+            <button id="auth-submit" class="button button-primary button-wide" type="submit">Sign in <span>→</span></button>
+          </form>
+          <p class="fine-print">Your profile and order history stay tied to your account.</p>
+        </div>
+      </section>
+
+      <section id="app-view" class="app-layout hidden">
+        <section class="main-column">
+          <div class="welcome-row">
+            <div>
+              <span class="eyebrow">YOUR TABLE, YOUR RULES</span>
+              <h1>What sounds <em>good?</em></h1>
+              <p id="profile-summary" class="subheading"></p>
+            </div>
+            <span class="sun-mark" aria-hidden="true">✳</span>
+          </div>
+
+          <div class="chat-card">
+            <div class="chat-heading">
+              <div class="genie-avatar">g</div>
+              <div><strong>Genie</strong><span>Live picks from the Twiggy menu</span></div>
+              <span class="live-pill"><i></i> LIVE</span>
+            </div>
+            <div id="chat-feed" class="chat-feed" aria-live="polite">
+              <div class="message genie-message"><p>Tell me what you're in the mood for. I'll check the menu against your city, diet, allergens, and budget.</p></div>
+            </div>
+            <form id="chat-form" class="chat-input-row">
+              <input id="chat-input" autocomplete="off" placeholder="Try “something spicy under ₹300”" aria-label="Ask Genie for food recommendations">
+              <button class="send-button" type="submit" aria-label="Send message">↑</button>
+            </form>
+            <div class="suggestion-row">
+              <button type="button" class="suggestion">Light lunch</button>
+              <button type="button" class="suggestion">Something spicy</button>
+              <button type="button" class="suggestion">Under ₹300</button>
+            </div>
+          </div>
+
+          <div id="tool-activity" class="tool-activity">
+            <span class="activity-label">LIVE ACTIVITY</span>
+            <div id="activity-list"><span class="activity-idle">Tool activity will appear here.</span></div>
+          </div>
+
+          <section class="results-section">
+            <div class="section-title"><div><span class="eyebrow">FRESHLY FOUND</span><h2 id="results-title">Popular near you</h2></div><span id="results-count" class="result-count"></span></div>
+            <div id="results-grid" class="results-grid"></div>
+          </section>
+
+          <section id="order-card" class="order-card hidden"></section>
+        </section>
+
+        <aside class="cart-panel">
+          <div class="cart-title"><div><span class="eyebrow">YOUR ORDER</span><h2>Your bag <span id="cart-count" class="cart-count">0</span></h2></div><span class="bag-icon">⌑</span></div>
+          <div id="cart-items" class="cart-items"><div class="empty-cart"><span>✳</span><p>Your bag is waiting<br>for something delicious.</p></div></div>
+          <div id="cart-summary" class="cart-summary hidden">
+            <div class="cart-total"><span>Subtotal</span><strong id="cart-total">₹0</strong></div>
+            <button id="preview-button" class="button button-primary button-wide" type="button">Review order <span>→</span></button>
+            <p class="cart-hint">You'll review everything before it's placed.</p>
+          </div>
+          <div class="safety-note"><span>♡</span><p>Your dietary preferences and allergen restrictions are checked before items enter your bag.</p></div>
+        </aside>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
