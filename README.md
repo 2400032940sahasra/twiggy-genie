@@ -175,15 +175,15 @@ Do not enable `TWIGGY_ENABLE_EVAL_TOKEN` on a public production service. Use a d
 
 ## Deployment
 
-`render.yaml` defines a static frontend, Commerce API, and MCP web service. Render provides managed HTTPS and a health endpoint for each backend. The API has a 1 GB persistent disk for SQLite.
+`render.yaml` defines a static frontend, Commerce API, and MCP web service. Render provides managed HTTPS and a health endpoint for each backend. The free API uses ephemeral SQLite storage.
 
-**The free Render tier does not meet the submission's availability/data requirements.** Current Render documentation says free web services spin down after 15 minutes without traffic and have ephemeral local filesystems; free Postgres expires after 30 days. The blueprint therefore uses paid `0.5c-512mb` compute for the API and MCP plus a 1 GB persistent disk; the static site is free. The current published rate is approximately US$7/month per small web service plus US$0.25/GB/month for SSD, before tax and any AI-provider usage. Review the current [Render pricing](https://render.com/pricing), [free-tier limits](https://render.com/docs/free), and [persistent disk docs](https://render.com/docs/disks) before authorizing billing.
+The blueprint uses Render's free plan for the API, MCP server, and static site. This avoids paid hosting, with important trade-offs: free web services can spin down after inactivity, and their local filesystems are ephemeral. SQLite accounts, sessions, carts, and orders can be lost when the API restarts or redeploys, so this configuration does not provide production-grade persistence or guaranteed always-on availability. Streamed AI narration also remains unavailable until an `OPENAI_API_KEY` is added privately to the API service.
 
 To deploy:
 
-1. Create/push the project to a public GitHub repository and connect that repository to Render.
-2. Create a Blueprint deployment from `render.yaml`; select the paid plans and disk shown in the blueprint.
-3. Set `OPENAI_API_KEY` in Render's secret prompt only if streamed AI replies are required.
+1. Push the project to a public GitHub repository.
+2. Create a Blueprint deployment from `render.yaml` using the free plans.
+3. Optionally add `OPENAI_API_KEY` privately to the API service if streamed AI replies are required.
 4. Wait for all three services to become healthy. Verify the frontend, API `/health`, MCP `/health`, browser signup/login, and a full order lifecycle.
 
-Deployment cannot be claimed complete until the GitHub repository, provider account, paid plan/disk authorization, and (for AI streaming) provider key have actually been authorized and the public URLs have been tested. The deployment has not been published by this workspace yet.
+Deployment is complete only after all three public endpoints and an authenticated sample journey have been tested. Review Render's current [free-tier limits](https://render.com/docs/free) before relying on the service for a deadline or long-term use.
